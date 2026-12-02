@@ -11,6 +11,7 @@ use KirimEmail\Smtp\Exception\ApiException;
 
 class MessagesApiTest extends TestCase
 {
+    /** @var SmtpClient|\PHPUnit\Framework\MockObject\MockObject */
     private SmtpClient $mockClient;
     private MessagesApi $messagesApi;
 

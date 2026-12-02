@@ -558,6 +558,85 @@ echo "Max quota: {$quota['data']['max_quota']}";
 echo "Usage percentage: {$quota['data']['usage_percentage']}%";
 ```
 
+#### User API Tokens
+
+Additional credentials for the authenticated user, with their own scopes and
+optional domain allowlist. The secret is returned only once, on creation or
+regeneration.
+
+```php
+use KirimEmail\Smtp\Api\UserApi;
+
+$userApi = new UserApi($client);
+
+// List tokens (secrets are never returned)
+$tokens = $userApi->listApiTokens();
+foreach ($tokens['data'] as $token) {
+    echo "{$token->getId()} {$token->getName()} ({$token->getTokenPrefix()})\n";
+}
+
+// Create a scoped token limited to one domain
+$created = $userApi->createApiToken([
+    'name' => 'CI deploy key',
+    'scopes' => ['logs:read'],
+    'domains' => ['example.com'],
+    'expires_at' => '2027-01-01T00:00:00Z',
+]);
+echo "Store this secret now: {$created['token']}";
+
+// Replace scopes and the domain allowlist
+$userApi->updateApiTokenScopes($created['data']->getId(), [
+    'scopes' => ['logs:read', 'messages:write'],
+]);
+
+// Rotate the secret, keeping name, scopes, domains and expiry
+$rotated = $userApi->regenerateApiToken($created['data']->getId());
+echo "New secret: {$rotated['token']}";
+
+// Revoke the token (the record is kept for auditing)
+$userApi->revokeApiToken($created['data']->getId());
+```
+
+Scope semantics: omitting `scopes` grants unrestricted access, an empty array
+denies every scoped endpoint, and omitting `domains` leaves the allowlist
+unchanged (`'domains' => null` restores all-domains access).
+`updateApiTokenScopes()` requires at least one of `scopes` or `domains`, so a
+silent no-op cannot happen by accident.
+
+### Domain API Keys
+
+Manage the API key configured for a domain. The secret is returned only by
+`createKey()`.
+
+```php
+use KirimEmail\Smtp\Api\ApiKeysApi;
+
+$apiKeysApi = new ApiKeysApi($client);
+
+// Read key status: has_key, api_key_prefix, api_scopes, full_access
+$key = $apiKeysApi->getKey('example.com');
+if ($key['data']->hasKey()) {
+    echo "Key prefix: {$key['data']->getApiKeyPrefix()}\n";
+}
+
+// Generate a key with permission scopes and authenticate with it
+$generated = $apiKeysApi->createKey('example.com', [
+    'scopes' => ['messages:write', 'logs:read'],
+]);
+$keyClient = new SmtpClient(
+    null,
+    null,
+    $generated['api_key'],
+    $generated['api_secret'],
+);
+
+// Replace scopes; null restores the legacy unrestricted key
+$apiKeysApi->updateKeyScopes('example.com', ['scopes' => null]);
+
+// Revoke the key
+$apiKeysApi->revokeKey('example.com');
+```
+
 ### Webhooks API
 
 Manage webhook configurations for real-time email event notifications.
@@ -682,6 +761,30 @@ echo $suppression->getRecipient();    // user@example.com
 echo $suppression->isUnsubscribe();   // true/false
 echo $suppression->isBounce();        // true/false
 echo $suppression->getSource();        // manual, auto, api
+```
+
+### DomainApiKey Model
+```php
+$key = new DomainApiKey($data);
+echo $key->hasKey();                 // true/false
+echo $key->getApiKeyPrefix();        // key_a1b2 (never the secret)
+echo implode(',', $key->getApiScopes() ?? []);  // logs:read, ...
+echo $key->hasFullAccess();          // true when scopes are null
+echo implode(',', $key->getAvailableScopes());
+```
+
+### UserApiToken Model
+```php
+$token = new UserApiToken($data);
+echo $token->getId();
+echo $token->getName();              // CI deploy key
+echo $token->getTokenPrefix();       // ut_a1b2c3 (never the secret)
+echo implode(',', $token->getScopes() ?? []);   // null = unrestricted
+echo implode(',', $token->getDomains() ?? []);  // null = all domains
+echo $token->hasFullDomainAccess();  // true/false
+echo $token->isActive();             // true/false
+echo $token->getExpiresAt();         // ISO 8601 or null
+echo $token->getLastUsedAt();        // ISO 8601 or null
 ```
 
 ### Pagination Model

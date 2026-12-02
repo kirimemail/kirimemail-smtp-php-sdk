@@ -13,6 +13,7 @@ use KirimEmail\Smtp\Exception\ApiException;
 
 class SuppressionsApiTest extends TestCase
 {
+    /** @var SmtpClient|\PHPUnit\Framework\MockObject\MockObject */
     private SmtpClient $mockClient;
     private SuppressionsApi $suppressionsApi;
 
