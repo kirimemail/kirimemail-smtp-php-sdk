@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.7.0] - 2026-12-02
+
+### Added
+- `ApiKeysApi` for domain API keys: `getKey()`, `createKey()`, `updateKeyScopes()`, `revokeKey()`
+- User API token management on `UserApi`: `listApiTokens()`, `createApiToken()`, `updateApiTokenScopes()`, `regenerateApiToken()`, `revokeApiToken()`
+- `DomainApiKey` and `UserApiToken` models
+- Permission scope support (`messages:write`, `logs:read`) with `available_scopes` discovery
+- Domain allowlists and expiry timestamps for user API tokens
+- Tests: `ApiKeysApiTest`, `UserApiTest`
+
+### Changed
+- DNS verification responses now include optional `a` and `dmarc` records; MX validation is optional
+- DNS verification endpoints may return `503` when the DNS lookup temporarily fails
+- Adding a domain may return `409 DomainConflict`
+
+### Note
+- `updateApiTokenScopes()` throws `InvalidArgumentException` when neither `scopes` nor `domains` is supplied, so an empty body cannot silently leave a token unchanged
+
 ## [1.5.0] - 2026-04-20
 
 ### Added
