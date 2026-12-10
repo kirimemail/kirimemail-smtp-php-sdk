@@ -174,6 +174,32 @@ class DomainsApi
     }
 
     /**
+     * Read the ed25519 DKIM status of a domain
+     *
+     * @param string $domain Domain name
+     * @return array{success: bool, data: array{configured: bool, selector: ?string, record: ?string}}
+     * @throws ApiException
+     */
+    public function getEd25519Status(string $domain): array
+    {
+        return $this->client->get("/api/domains/{$domain}/ed25519");
+    }
+
+    /**
+     * Generate (or return the existing) ed25519 DKIM keypair for a domain
+     *
+     * Publish the returned TXT record, then run verification.
+     *
+     * @param string $domain Domain name
+     * @return array{success: bool, message: string, data: array{selector: string, record: string}}
+     * @throws ApiException
+     */
+    public function generateEd25519Keys(string $domain): array
+    {
+        return $this->client->post("/api/domains/{$domain}/ed25519");
+    }
+
+    /**
      * Delete authentication domain
      *
      * @param string $domain Domain name

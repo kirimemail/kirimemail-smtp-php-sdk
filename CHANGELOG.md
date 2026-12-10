@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.8.0] - 2026-12-10
+
+### Added
+- ed25519 DKIM support on `DomainsApi`
+  - `getEd25519Status($domain)` - Read whether a keypair exists, plus the selector and TXT record to publish
+  - `generateEd25519Keys($domain)` - Generate (or return the existing) keypair, returning `selector` and `record`
+- Tests: ed25519 cases in `DomainsApiTest`
+
 ## [1.7.0] - 2026-12-02
 
 ### Added
