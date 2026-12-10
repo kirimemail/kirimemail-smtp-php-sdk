@@ -325,6 +325,14 @@ $domainsApi->setupAuthDomain('example.com', [
 // Verify DNS records
 $domainsApi->verifyMandatoryRecords('example.com');
 $domainsApi->verifyAuthDomainRecords('example.com');
+
+// ed25519 DKIM: read status, then generate the keypair
+$status = $domainsApi->getEd25519Status('example.com');
+if (!$status['data']['configured']) {
+    $keys = $domainsApi->generateEd25519Keys('example.com');
+    // Publish $keys['data']['record'] as a TXT record at
+    // {$keys['data']['selector']}._domainkey.example.com, then verify.
+}
 ```
 
 ### Credentials API

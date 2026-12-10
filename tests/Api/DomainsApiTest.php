@@ -332,6 +332,90 @@ class DomainsApiTest extends TestCase
         $this->domainsApi->verifyTracklink('example.com');
     }
 
+    public function testGetEd25519Status()
+    {
+        $mockResponse = [
+            'success' => true,
+            'data' => [
+                'configured' => true,
+                'selector' => 'trx_ke-ed25519',
+                'record' => 'v=DKIM1; k=ed25519; p=abc',
+            ],
+        ];
+
+        $this->mockClient->expects($this->once())
+            ->method('get')
+            ->with('/api/domains/example.com/ed25519')
+            ->willReturn($mockResponse);
+
+        $result = $this->domainsApi->getEd25519Status('example.com');
+
+        $this->assertTrue($result['success']);
+        $this->assertTrue($result['data']['configured']);
+        $this->assertEquals('trx_ke-ed25519', $result['data']['selector']);
+        $this->assertEquals('v=DKIM1; k=ed25519; p=abc', $result['data']['record']);
+    }
+
+    public function testGetEd25519StatusUnconfigured()
+    {
+        $mockResponse = [
+            'success' => true,
+            'data' => [
+                'configured' => false,
+                'selector' => null,
+                'record' => null,
+            ],
+        ];
+
+        $this->mockClient->expects($this->once())
+            ->method('get')
+            ->with('/api/domains/example.com/ed25519')
+            ->willReturn($mockResponse);
+
+        $result = $this->domainsApi->getEd25519Status('example.com');
+
+        $this->assertFalse($result['data']['configured']);
+        $this->assertNull($result['data']['selector']);
+        $this->assertNull($result['data']['record']);
+    }
+
+    public function testGenerateEd25519Keys()
+    {
+        $mockResponse = [
+            'success' => true,
+            'message' => 'ed25519 DKIM key ready.',
+            'data' => [
+                'selector' => 'trx_ke-ed25519',
+                'record' => 'v=DKIM1; k=ed25519; p=abc',
+            ],
+        ];
+
+        $this->mockClient->expects($this->once())
+            ->method('post')
+            ->with('/api/domains/example.com/ed25519')
+            ->willReturn($mockResponse);
+
+        $result = $this->domainsApi->generateEd25519Keys('example.com');
+
+        $this->assertTrue($result['success']);
+        $this->assertEquals('ed25519 DKIM key ready.', $result['message']);
+        $this->assertEquals('trx_ke-ed25519', $result['data']['selector']);
+        $this->assertEquals('v=DKIM1; k=ed25519; p=abc', $result['data']['record']);
+    }
+
+    public function testGetEd25519StatusThrowsException()
+    {
+        $this->mockClient->expects($this->once())
+            ->method('get')
+            ->with('/api/domains/example.com/ed25519')
+            ->willThrowException(new ApiException('Domain not found'));
+
+        $this->expectException(ApiException::class);
+        $this->expectExceptionMessage('Domain not found');
+
+        $this->domainsApi->getEd25519Status('example.com');
+    }
+
     public function testListDomainsThrowsException()
     {
         $this->mockClient->expects($this->once())
