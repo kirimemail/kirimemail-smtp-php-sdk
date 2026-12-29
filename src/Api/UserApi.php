@@ -21,7 +21,7 @@ class UserApi
     /**
      * Get user quota information
      *
-     * @return array{success: bool, data: array{current_quota: int, max_quota: int, usage_percentage: float}}
+     * @return array{success: bool, data: array{current_quota: int, max_quota: int, usage_percentage: float, billing_mode?: string, configured?: bool, hourly?: array, daily?: array}}
      * @throws ApiException
      */
     public function getQuota(): array
@@ -30,11 +30,7 @@ class UserApi
 
         return [
             'success' => true,
-            'data' => [
-                'current_quota' => $response['data']['current_quota'],
-                'max_quota' => $response['data']['max_quota'],
-                'usage_percentage' => $response['data']['usage_percentage'],
-            ],
+            'data' => $response['data'] ?? [],
         ];
     }
 

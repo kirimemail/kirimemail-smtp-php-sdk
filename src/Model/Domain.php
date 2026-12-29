@@ -15,6 +15,9 @@ class Domain implements JsonSerializable
     private ?bool $authDomainIsVerified;
     private ?string $dnsSelector;
     private ?string $dnsRecord;
+    private ?string $verificationCode;
+    private ?string $dnsSelectorEd25519;
+    private ?string $dnsRecordEd25519;
     private ?bool $clickTrack;
     private ?bool $openTrack;
     private ?bool $unsubTrack;
@@ -35,6 +38,9 @@ class Domain implements JsonSerializable
         $this->authDomainIsVerified = $data['auth_domain_is_verified'] ?? null;
         $this->dnsSelector = $data['dns_selector'] ?? null;
         $this->dnsRecord = $data['dns_record'] ?? null;
+        $this->verificationCode = $data['verification_code'] ?? null;
+        $this->dnsSelectorEd25519 = $data['dns_selector_ed25519'] ?? null;
+        $this->dnsRecordEd25519 = $data['dns_record_ed25519'] ?? null;
         $this->clickTrack = $data['click_track'] ?? null;
         $this->openTrack = $data['open_track'] ?? null;
         $this->unsubTrack = $data['unsub_track'] ?? null;
@@ -178,6 +184,39 @@ class Domain implements JsonSerializable
         return $this;
     }
 
+    public function getVerificationCode(): ?string
+    {
+        return $this->verificationCode;
+    }
+
+    public function setVerificationCode(?string $verificationCode): Domain
+    {
+        $this->verificationCode = $verificationCode;
+        return $this;
+    }
+
+    public function getDnsSelectorEd25519(): ?string
+    {
+        return $this->dnsSelectorEd25519;
+    }
+
+    public function setDnsSelectorEd25519(?string $dnsSelectorEd25519): Domain
+    {
+        $this->dnsSelectorEd25519 = $dnsSelectorEd25519;
+        return $this;
+    }
+
+    public function getDnsRecordEd25519(): ?string
+    {
+        return $this->dnsRecordEd25519;
+    }
+
+    public function setDnsRecordEd25519(?string $dnsRecordEd25519): Domain
+    {
+        $this->dnsRecordEd25519 = $dnsRecordEd25519;
+        return $this;
+    }
+
     public function hasClickTrack(): ?bool
     {
         return $this->clickTrack;
@@ -254,6 +293,9 @@ class Domain implements JsonSerializable
             'auth_domain_is_verified' => $this->authDomainIsVerified,
             'dns_selector' => $this->dnsSelector,
             'dns_record' => $this->dnsRecord,
+            'verification_code' => $this->verificationCode,
+            'dns_selector_ed25519' => $this->dnsSelectorEd25519,
+            'dns_record_ed25519' => $this->dnsRecordEd25519,
             'click_track' => $this->clickTrack,
             'open_track' => $this->openTrack,
             'unsub_track' => $this->unsubTrack,

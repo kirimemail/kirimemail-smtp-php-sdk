@@ -333,6 +333,12 @@ if (!$status['data']['configured']) {
     // Publish $keys['data']['record'] as a TXT record at
     // {$keys['data']['selector']}._domainkey.example.com, then verify.
 }
+
+// Rotate the primary RSA DKIM key (optional key length)
+$rotated = $domainsApi->regenerateDkimKey('example.com', 2048);
+
+// Rotate the ownership verification code
+$code = $domainsApi->regenerateVerificationCode('example.com');
 ```
 
 ### Credentials API
