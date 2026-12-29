@@ -200,6 +200,35 @@ class DomainsApi
     }
 
     /**
+     * Rotate the primary RSA DKIM keypair for a domain
+     *
+     * @param string $domain Domain name
+     * @param int|null $dkimKeyLength Optional key length (1024 or 2048)
+     * @return array{success: bool, message: string, data: array{domain: string, selector: string, dns_record: string, key_length: int}}
+     * @throws ApiException
+     */
+    public function regenerateDkimKey(string $domain, ?int $dkimKeyLength = null): array
+    {
+        if ($dkimKeyLength !== null) {
+            return $this->client->post("/api/domains/{$domain}/rsa/generate", ['dkim_key_length' => $dkimKeyLength]);
+        }
+
+        return $this->client->post("/api/domains/{$domain}/rsa/generate");
+    }
+
+    /**
+     * Rotate the domain ownership verification code
+     *
+     * @param string $domain Domain name
+     * @return array{success: bool, message: string, data: array{domain: string, verification_code: string}}
+     * @throws ApiException
+     */
+    public function regenerateVerificationCode(string $domain): array
+    {
+        return $this->client->post("/api/domains/{$domain}/verification-code/generate");
+    }
+
+    /**
      * Delete authentication domain
      *
      * @param string $domain Domain name

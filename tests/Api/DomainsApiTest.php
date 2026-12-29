@@ -416,6 +416,53 @@ class DomainsApiTest extends TestCase
         $this->domainsApi->getEd25519Status('example.com');
     }
 
+    public function testRegenerateDkimKey()
+    {
+        $mockResponse = [
+            'success' => true,
+            'message' => 'DKIM key regenerated.',
+            'data' => [
+                'domain' => 'example.com',
+                'selector' => 'trx_ke',
+                'dns_record' => 'v=DKIM1; k=rsa; p=abc',
+                'key_length' => 2048,
+            ],
+        ];
+
+        $this->mockClient->expects($this->once())
+            ->method('post')
+            ->with('/api/domains/example.com/rsa/generate', ['dkim_key_length' => 2048])
+            ->willReturn($mockResponse);
+
+        $result = $this->domainsApi->regenerateDkimKey('example.com', 2048);
+
+        $this->assertTrue($result['success']);
+        $this->assertEquals('trx_ke', $result['data']['selector']);
+        $this->assertEquals(2048, $result['data']['key_length']);
+    }
+
+    public function testRegenerateVerificationCode()
+    {
+        $mockResponse = [
+            'success' => true,
+            'message' => 'Verification code regenerated.',
+            'data' => [
+                'domain' => 'example.com',
+                'verification_code' => 'ke-new',
+            ],
+        ];
+
+        $this->mockClient->expects($this->once())
+            ->method('post')
+            ->with('/api/domains/example.com/verification-code/generate')
+            ->willReturn($mockResponse);
+
+        $result = $this->domainsApi->regenerateVerificationCode('example.com');
+
+        $this->assertTrue($result['success']);
+        $this->assertEquals('ke-new', $result['data']['verification_code']);
+    }
+
     public function testListDomainsThrowsException()
     {
         $this->mockClient->expects($this->once())
